@@ -68,34 +68,35 @@ on_actions = {
 					# at the per-country level (small countries × 4e-8 round to 0).
 					add_to_variable = { global.world_fossil_total = fossil_count }
 
-					# Per-country display value for the climate_status_view tooltip.
-					# Uses two multiplies because the parser truncates literals past
-					# ~5 decimal places (0.00000004 was parsed as 0.00004).
+					# Per-country display value for the climate_status_view tooltip,
+					# expressed in milli-°C per year so small countries get readable
+					# numbers. Conversion: °C/month × 12 × 1000 = m°C/year, so
+					# fossil_count × 4e-8 × 12000 = fossil_count × 4.8e-4.
+					# Multiply small-first (× 0.0001) before × 4.8 to avoid any
+					# intermediate overflow on huge fossil_count values.
 					set_variable = { country_emissions_rate = fossil_count }
 					multiply_variable = { country_emissions_rate = 0.0001 }
-					multiply_variable = { country_emissions_rate = 0.0004 }
+					multiply_variable = { country_emissions_rate = 4.8 }
 				}
 
 				# Apply the small multiplier ONCE on the large world sum so
 				# intermediates stay above the precision floor.
 				# Σfossil × 0.0001 × 0.0004 = Σfossil × 4e-8.
 				# At MD-scale ~325k → 0.013 °C/month → ~4.7 °C / 30 years.
-				# Use temp variables (not globals) for intermediates so they
-				# don't persist across ticks or interact with re-use bugs.
 				set_temp_variable = { tmp_warming = global.world_fossil_total }
 				multiply_temp_variable = { tmp_warming = 0.0001 }
 				multiply_temp_variable = { tmp_warming = 0.0004 }
 				add_to_variable = { global.global_warming = tmp_warming }
 
-				# CO2 gross emission ≈ 70× temp delta → ~0.9 ppm/month at MD scale.
-				# Independent temp var so we don't mutate tmp_warming after use.
-				set_temp_variable = { tmp_co2 = tmp_warming }
-				multiply_temp_variable = { tmp_co2 = 70 }
+				# CO2 emission, independent multiplier chain (does NOT reuse tmp_warming).
+				# Σfossil × 0.0001 × 0.02 = Σfossil × 2e-6.
+				# At MD-scale ~325k → ~0.65 ppm/month → ~235 ppm rise / 30 years.
+				# No absorption term — CO2 is monotonic so a precision/scope bug
+				# can't drive it to the clamp floor as in earlier iterations.
+				set_temp_variable = { tmp_co2 = global.world_fossil_total }
+				multiply_temp_variable = { tmp_co2 = 0.0001 }
+				multiply_temp_variable = { tmp_co2 = 0.02 }
 				add_to_variable = { global.climate_co2_ppm = tmp_co2 }
-
-				# Natural CO2 sink: ~0.5 ppm/month absorption, floored at preindustrial 280.
-				subtract_from_variable = { global.climate_co2_ppm = 0.5 }
-				clamp_variable = { var = global.climate_co2_ppm min = 280 max = 99999 }
 
 				set_variable = { global.warming_factory_penalty = global.global_warming }
 				subtract_from_variable = { global.warming_factory_penalty = 1.5 }

@@ -1,12 +1,12 @@
 ﻿l_english:
- climate_category: "Climate: +[?global.global_warming|.2]°C  CO2 [?global.climate_co2_ppm|.0]ppm"
+ climate_category: "Climate: +[?global.global_warming|.2]°C  CO2 [?global.climate_co2_ppm|.1]ppm"
  climate_category_desc: "Global temperature anomaly. Each fossil powerplant worldwide pushes warming up monthly; nuclear and renewables (synthetic refineries, dams) do not."
 
  climate_status_view: "Energy & Climate Status"
- climate_status_view_desc: "Global warming: §Y[?global.global_warming|.2]°C§!\nAtmospheric CO2: §Y[?global.climate_co2_ppm|.0] ppm§!\n\nYour fossil powerplants: §R[?fossil_count|0]§!\nYour nuclear reactors: §G[?nuclear_count|0]§!\nYour renewables (refineries + dams): §G[?renewable_count|0]§!\nYour monthly emission contribution: [?country_emissions_rate|.4]°C/month\n\nGlobal modifier impact at current warming:\n• Factory output: [?global.warming_factory_penalty|%+.1]\n• Consumer goods: [?global.warming_consumer_penalty|%+.1]\n• Political power: [?global.warming_pp_penalty|%+.1]\n• Population growth: [?global.warming_pop_penalty|%+.1]\n\nAI investment bias (more warming -> more renewable, less fossil):\n• Renewable score bonus: §G+[?global.warming_renewable_bonus|.0]§!\n• Fossil score penalty: §R-[?global.warming_fossil_penalty|.0]§!"
+ climate_status_view_desc: "Global warming: §Y[?global.global_warming|.2]°C§!\nAtmospheric CO2: §Y[?global.climate_co2_ppm|.1] ppm§!\n\nYour fossil powerplants: §R[?fossil_count|0]§!\nYour nuclear reactors: §G[?nuclear_count|0]§!\nYour renewables (refineries + dams): §G[?renewable_count|0]§!\nYour annual emission contribution: [?country_emissions_rate|.2] m°C/year\n\nGlobal modifier impact at current warming:\n• Factory output: [?global.warming_factory_penalty|%+.1]\n• Consumer goods: [?global.warming_consumer_penalty|%+.1]\n• Political power: [?global.warming_pp_penalty|%+.1]\n• Population growth: [?global.warming_pop_penalty|%+.1]\n\nAI investment bias (more warming -> more renewable, less fossil):\n• Renewable score bonus: §G+[?global.warming_renewable_bonus|.0]§!\n• Fossil score penalty: §R-[?global.warming_fossil_penalty|.0]§!"
 
  climate_change_effects: "Climate Change Impact"
  climate_change_effects_desc: "Penalties scale with global warming above +1.5°C."
 
- CLIMATE_TOPBAR_TOOLTIP: "§YGlobal Warming§!\nTemperature anomaly: §Y+[?global.global_warming|.2]°C§!\nAtmospheric CO2: §Y[?global.climate_co2_ppm|.0] ppm§!"
+ CLIMATE_TOPBAR_TOOLTIP: "§YGlobal Warming§!\nTemperature anomaly: §Y+[?global.global_warming|.2]°C§!\nAtmospheric CO2: §Y[?global.climate_co2_ppm|.1] ppm§!"
  CLIMATE_TOPBAR_TOOLTIP_DELAYED: "Driven by the count of fossil powerplants worldwide.\nClick the Climate tab in Decisions for full breakdown."
