@@ -1,0 +1,10 @@
+climate_category = {
+
+	climate_status_view = {
+		icon = generic_research
+		allowed = { always = yes }
+		available = { always = no }
+		visible = { has_global_flag = climate_system_active }
+		ai_will_do = { factor = 0 }
+	}
+}

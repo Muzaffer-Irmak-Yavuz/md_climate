@@ -1,0 +1,19 @@
+climate_is_developed = {
+	check_variable = { gdp_per_capita > 30 }
+}
+
+climate_is_emerging = {
+	check_variable = { gdp_per_capita > 7 }
+	check_variable = { gdp_per_capita < 30.001 }
+}
+
+climate_is_developing = {
+	check_variable = { gdp_per_capita < 7.001 }
+}
+
+climate_late_stage = {
+	OR = {
+		date > 2030.1.1
+		check_variable = { global.global_warming > 2.0 }
+	}
+}

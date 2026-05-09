@@ -1,0 +1,10 @@
+climate_change_effects = {
+	enable = { has_global_flag = climate_system_active }
+	icon = GFX_idea_generic_political_pressure
+	remove_trigger = { NOT = { has_global_flag = climate_system_active } }
+
+	production_factory_max_efficiency_factor = global.warming_factory_penalty
+	consumer_goods_factor = global.warming_consumer_penalty
+	political_power_factor = global.warming_pp_penalty
+	monthly_population = global.warming_pop_penalty
+}

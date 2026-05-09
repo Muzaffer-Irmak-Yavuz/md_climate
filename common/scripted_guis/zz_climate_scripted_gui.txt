@@ -1,0 +1,12 @@
+scripted_gui = {
+
+	climate_topbar = {
+		context_type = player_context
+
+		window_name = "climate_topbar_container"
+
+		visible = {
+			has_global_flag = climate_system_active
+		}
+	}
+}

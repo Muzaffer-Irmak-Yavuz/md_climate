@@ -1,0 +1,142 @@
+on_actions = {
+	on_startup = {
+		effect = {
+			set_global_flag = climate_system_active
+			set_variable = { global.global_warming = 0.8 }
+			set_variable = { global.climate_co2_ppm = 420 }
+			set_variable = { global.warming_factory_penalty = 0 }
+			set_variable = { global.warming_consumer_penalty = 0 }
+			set_variable = { global.warming_pp_penalty = 0 }
+			set_variable = { global.warming_pop_penalty = 0 }
+			set_variable = { global.warming_renewable_bonus = 0 }
+			set_variable = { global.warming_fossil_penalty = 0 }
+
+			every_country = {
+				limit = { exists = yes }
+				set_variable = { fossil_count = 0 }
+				set_variable = { nuclear_count = 0 }
+				set_variable = { renewable_count = 0 }
+				set_variable = { country_emissions_rate = 0 }
+				every_owned_state = {
+					set_temp_variable = { tmp_f = THIS.building_level@fossil_powerplant }
+					set_temp_variable = { tmp_n = THIS.building_level@nuclear_reactor }
+					set_temp_variable = { tmp_r = THIS.building_level@synthetic_refinery }
+					set_temp_variable = { tmp_d1 = THIS.building_level@dam }
+					set_temp_variable = { tmp_d2 = THIS.building_level@dam_mountain }
+					PREV = {
+						add_to_variable = { fossil_count = tmp_f }
+						add_to_variable = { nuclear_count = tmp_n }
+						add_to_variable = { renewable_count = tmp_r }
+						add_to_variable = { renewable_count = tmp_d1 }
+						add_to_variable = { renewable_count = tmp_d2 }
+					}
+				}
+				add_dynamic_modifier = { modifier = climate_change_effects }
+			}
+		}
+	}
+
+	on_monthly = {
+		effect = {
+			if = {
+				limit = { has_global_flag = climate_system_active }
+
+				# Reset the world fossil accumulator each month.
+				set_variable = { global.world_fossil_total = 0 }
+
+				every_country = {
+					limit = { exists = yes }
+					set_variable = { fossil_count = 0 }
+					set_variable = { nuclear_count = 0 }
+					set_variable = { renewable_count = 0 }
+					every_owned_state = {
+						set_temp_variable = { tmp_f = THIS.building_level@fossil_powerplant }
+						set_temp_variable = { tmp_n = THIS.building_level@nuclear_reactor }
+						set_temp_variable = { tmp_r = THIS.building_level@synthetic_refinery }
+						set_temp_variable = { tmp_d1 = THIS.building_level@dam }
+						set_temp_variable = { tmp_d2 = THIS.building_level@dam_mountain }
+						PREV = {
+							add_to_variable = { fossil_count = tmp_f }
+							add_to_variable = { nuclear_count = tmp_n }
+							add_to_variable = { renewable_count = tmp_r }
+							add_to_variable = { renewable_count = tmp_d1 }
+							add_to_variable = { renewable_count = tmp_d2 }
+						}
+					}
+
+					# Accumulate as a large integer to avoid script-engine precision loss
+					# at the per-country level (small countries × 4e-8 round to 0).
+					add_to_variable = { global.world_fossil_total = fossil_count }
+
+					# Per-country display value for the climate_status_view tooltip.
+					# Uses two multiplies because the parser truncates literals past
+					# ~5 decimal places (0.00000004 was parsed as 0.00004).
+					set_variable = { country_emissions_rate = fossil_count }
+					multiply_variable = { country_emissions_rate = 0.0001 }
+					multiply_variable = { country_emissions_rate = 0.0004 }
+				}
+
+				# Apply the small multiplier ONCE on the large world sum so
+				# intermediates stay above the precision floor.
+				# Σfossil × 0.0001 × 0.0004 = Σfossil × 4e-8.
+				# At MD-scale ~325k → 0.013 °C/month → ~4.7 °C / 30 years.
+				# Use temp variables (not globals) for intermediates so they
+				# don't persist across ticks or interact with re-use bugs.
+				set_temp_variable = { tmp_warming = global.world_fossil_total }
+				multiply_temp_variable = { tmp_warming = 0.0001 }
+				multiply_temp_variable = { tmp_warming = 0.0004 }
+				add_to_variable = { global.global_warming = tmp_warming }
+
+				# CO2 gross emission ≈ 70× temp delta → ~0.9 ppm/month at MD scale.
+				# Independent temp var so we don't mutate tmp_warming after use.
+				set_temp_variable = { tmp_co2 = tmp_warming }
+				multiply_temp_variable = { tmp_co2 = 70 }
+				add_to_variable = { global.climate_co2_ppm = tmp_co2 }
+
+				# Natural CO2 sink: ~0.5 ppm/month absorption, floored at preindustrial 280.
+				subtract_from_variable = { global.climate_co2_ppm = 0.5 }
+				clamp_variable = { var = global.climate_co2_ppm min = 280 max = 99999 }
+
+				set_variable = { global.warming_factory_penalty = global.global_warming }
+				subtract_from_variable = { global.warming_factory_penalty = 1.5 }
+				clamp_variable = { var = global.warming_factory_penalty min = 0 max = 5 }
+				multiply_variable = { global.warming_factory_penalty = -0.05 }
+
+				set_variable = { global.warming_consumer_penalty = global.global_warming }
+				subtract_from_variable = { global.warming_consumer_penalty = 1.5 }
+				clamp_variable = { var = global.warming_consumer_penalty min = 0 max = 5 }
+				multiply_variable = { global.warming_consumer_penalty = 0.03 }
+
+				set_variable = { global.warming_pp_penalty = global.global_warming }
+				subtract_from_variable = { global.warming_pp_penalty = 2.0 }
+				clamp_variable = { var = global.warming_pp_penalty min = 0 max = 5 }
+				multiply_variable = { global.warming_pp_penalty = -0.05 }
+
+				set_variable = { global.warming_pop_penalty = global.global_warming }
+				subtract_from_variable = { global.warming_pop_penalty = 2.0 }
+				clamp_variable = { var = global.warming_pop_penalty min = 0 max = 5 }
+				multiply_variable = { global.warming_pop_penalty = -0.04 }
+
+				set_variable = { global.warming_renewable_bonus = global.global_warming }
+				subtract_from_variable = { global.warming_renewable_bonus = 1.0 }
+				clamp_variable = { var = global.warming_renewable_bonus min = 0 max = 5 }
+				multiply_variable = { global.warming_renewable_bonus = 30 }
+
+				set_variable = { global.warming_fossil_penalty = global.global_warming }
+				subtract_from_variable = { global.warming_fossil_penalty = 1.0 }
+				clamp_variable = { var = global.warming_fossil_penalty min = 0 max = 5 }
+				multiply_variable = { global.warming_fossil_penalty = 30 }
+			}
+		}
+	}
+
+	on_new_country = {
+		effect = {
+			set_variable = { fossil_count = 0 }
+			set_variable = { nuclear_count = 0 }
+			set_variable = { renewable_count = 0 }
+			set_variable = { country_emissions_rate = 0 }
+			add_dynamic_modifier = { modifier = climate_change_effects }
+		}
+	}
+}

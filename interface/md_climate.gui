@@ -1,0 +1,26 @@
+guiTypes = {
+	containerWindowType = {
+		name = "climate_topbar_container"
+		position = { x = 1300 y = 4 }
+
+		buttonType = {
+			name = "climate_topbar_bg"
+			spriteType = "GFX_generic_box_wider"
+			position = { x = 0 y = 0 }
+		}
+
+		instantTextBoxType = {
+			name = "climate_topbar_text"
+			position = { x = 4 y = 4 }
+			font = "hoi_18mbs"
+			text = "+[?global.global_warming|.2]°C"
+			format = centre
+			maxWidth = 80
+			maxHeight = 24
+			fixedsize = yes
+
+			pdx_tooltip = "CLIMATE_TOPBAR_TOOLTIP"
+			pdx_tooltip_delayed = "CLIMATE_TOPBAR_TOOLTIP_DELAYED"
+		}
+	}
+}

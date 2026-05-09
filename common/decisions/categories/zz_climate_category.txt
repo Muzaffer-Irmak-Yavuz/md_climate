@@ -1,0 +1,7 @@
+climate_category = {
+	icon = generic_research
+	priority = 1000
+	visible = {
+		has_global_flag = climate_system_active
+	}
+}
